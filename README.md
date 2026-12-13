@@ -1,6 +1,6 @@
 # Undercover — Party Game
 
-Real-time browser party game in the style of **Undercover** / Spyfall. Hosts spin up a room, share a 6-char code, players join with a nickname — no accounts. Most players get the **Civilian** word; one or two get the **Undercover** word (similar but different). Describe, vote, eliminate. Ships with pop-culture themes: **Anime, Baldur's Gate 3, Beasts & Myths, D&D, Fantasy, Harry Potter, League of Legends, LOTR, Magic: The Gathering**, plus an **All Themes (Mix)** option.
+Real-time browser party game in the style of **Undercover** / Spyfall. Hosts spin up a room, share a 6-char code, players join with a nickname — no accounts. Most players get the **Civilian** word; one or two get the **Undercover** word (similar but different). Describe, vote, eliminate. Ships with pop-culture themes: **Anime, Baldur's Gate 3, Beasts & Myths, D&D, Fantasy, Harry Potter, League of Legends, LOTR, Magic: The Gathering, Pokémon**, plus an **All Themes (Mix)** option.
 
 ## Stack
 
