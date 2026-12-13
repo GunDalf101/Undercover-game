@@ -1,6 +1,6 @@
 # Undercover — Party Game
 
-Real-time browser party game in the style of **Undercover** / Spyfall. Hosts spin up a room, share a 6-char code, players join with a nickname — no accounts. Most players get the **Civilian** word; one or two get the **Undercover** word (similar but different). Describe, vote, eliminate. Ships with pop-culture themes: **Anime, Baldur's Gate 3, Beasts & Myths, D&D, Fantasy, Harry Potter, League of Legends, LOTR, Magic: The Gathering, Pokémon**, plus an **All Themes (Mix)** option.
+Real-time browser party game in the style of **Undercover** / Spyfall. Hosts spin up a room, share a 6-char code, players join with a nickname — no accounts. Most players get the **Civilian** word; one or two get the **Undercover** word (similar but different). Describe, vote, eliminate. Ships with pop-culture themes: **Anime, Baldur's Gate 3, Beasts & Myths, D&D, Fantasy, Harry Potter, League of Legends, LOTR, Magic: The Gathering, Pokémon**, plus **Cinema** and **Music**. The host can combine any number of themes, or pick **All Themes (Mix)**.
 
 ## Stack
 
@@ -54,7 +54,7 @@ Drop a new file into `themes/` following this schema — it's auto-loaded on boo
 ## Game rules
 
 - 3–20 players per room.
-- Host picks a theme and the undercover count (1–3). Undercovers must be a strict minority (1 for 3–4 players, up to 2 for 5–6, up to 3 for 7+); if the host doesn't pick, it defaults to 1, or 2 with 7+ players.
+- Host picks one or more themes (word pairs are drawn from all selected themes) and the undercover count (1–3). Undercovers must be a strict minority (1 for 3–4 players, up to 2 for 5–6, up to 3 for 7+); if the host doesn't pick, it defaults to 1, or 2 with 7+ players.
 - Each game: server picks a fresh word pair (no repeats in a room until the theme is exhausted) and assigns roles secretly. Words and roles stay the same for the whole game. Each round, players describe their word in a random speaking order.
 - Host clicks **Start Voting**; every alive player casts a secret vote; highest-voted player is eliminated and their role revealed. A tie triggers one runoff between the tied players (or a full revote if everyone is tied); a second tie eliminates nobody.
 - Disconnected players keep their seat for 30 seconds in the lobby (`DISCONNECT_GRACE_MS`), and for the whole game once it has started. If the host stays away longer than that mid-game, the host role passes to a connected player.

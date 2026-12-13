@@ -14,7 +14,8 @@ export default function Lobby() {
   const nPlayers = room.players.length;
 
   const defaultUC = nPlayers >= 7 ? 2 : 1;
-  const themeId = room.config.themeId;
+  const themeIds = room.config.themeIds || [];
+  const hasTheme = themeIds.length > 0;
   // The server resolves "auto" to the suggested count until the host picks one.
   const undercoverCount = room.config.undercoverCount;
   // Undercovers must start as a strict minority, otherwise they have already won.
@@ -23,10 +24,10 @@ export default function Lobby() {
   const canStart = useMemo(() => {
     if (!isHost) return false;
     if (nPlayers < 3) return false;
-    if (!themeId) return false;
+    if (!hasTheme) return false;
     if (tooManyUC) return false;
     return true;
-  }, [isHost, nPlayers, themeId, tooManyUC]);
+  }, [isHost, nPlayers, hasTheme, tooManyUC]);
 
   const shareUrl = `${window.location.origin}/r/${room.code}`;
 
@@ -71,8 +72,8 @@ export default function Lobby() {
             <>
               <ThemePicker
                 themes={themes}
-                value={themeId}
-                onChange={(id) => configure({ themeId: id })}
+                value={themeIds}
+                onChange={(ids) => configure({ themeIds: ids })}
               />
               <div className="field field-inline" style={{ marginTop: 16 }}>
                 <span>Undercover count</span>
@@ -101,7 +102,7 @@ export default function Lobby() {
               >
                 Start game
               </button>
-              {!themeId && <div className="hint">Pick a theme to enable start.</div>}
+              {!hasTheme && <div className="hint">Pick at least one theme to enable start.</div>}
               {nPlayers < 3 && <div className="hint">Waiting for at least 3 players…</div>}
               {nPlayers >= 3 && tooManyUC && (
                 <div className="hint">Too many undercovers for {nPlayers} players — pick a lower count.</div>
@@ -110,10 +111,10 @@ export default function Lobby() {
           ) : (
             <>
               <div className="hint">Waiting for the host to configure and start the game.</div>
-              {themeId && (
+              {hasTheme && (
                 <div style={{ marginTop: 12 }}>
-                  <div className="eyebrow">Theme</div>
-                  <div className="value">{room.config.themeName}</div>
+                  <div className="eyebrow">{themeIds.length > 1 ? 'Themes' : 'Theme'}</div>
+                  <div className="value">{room.config.themeNames.join(', ')}</div>
                 </div>
               )}
               <div style={{ marginTop: 12 }}>

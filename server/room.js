@@ -43,12 +43,12 @@ class Room {
     this.players = new Map(); // playerId -> Player
     this.hostId = null;
     this.config = {
-      themeId: null,
+      themeIds: [], // one or more theme ids; ['all'] means every theme
       undercoverCount: null, // null = auto (suggested for the player count)
     };
     this.round = 0;
     this.currentPair = null; // {index, civilian, undercover}
-    this.usedPairsByTheme = new Map(); // themeId -> Set of pair indices already played in this room
+    this.usedPairKeys = new Set(); // "themeId:index" of pairs already played in this room
     this.departed = []; // players who left/were kicked mid-game, kept for the final reveal
     this.speakingOrder = []; // playerIds
     this.votes = new Map(); // voterId -> targetId
@@ -187,8 +187,8 @@ class Room {
   }
 
   // ---------- game flow ----------
-  configure({ themeId, undercoverCount }) {
-    if (themeId) this.config.themeId = themeId;
+  configure({ themeIds, undercoverCount }) {
+    if (Array.isArray(themeIds)) this.config.themeIds = themes.normalizeIds(themeIds);
     if (typeof undercoverCount === 'number' && Number.isFinite(undercoverCount)) {
       this.config.undercoverCount = Math.max(1, Math.min(3, Math.floor(undercoverCount)));
     }
@@ -200,8 +200,7 @@ class Room {
       return { ok: false, reason: 'Game already in progress' };
     }
     if (this.players.size < 3) return { ok: false, reason: 'Need at least 3 players' };
-    if (!this.config.themeId) return { ok: false, reason: 'Pick a theme first' };
-    if (!themes.getById(this.config.themeId)) return { ok: false, reason: 'Unknown theme' };
+    if (themes.resolve(this.config.themeIds).length === 0) return { ok: false, reason: 'Pick a theme first' };
     // undercovers must start as a strict minority, otherwise they have already won
     if (this.effectiveUndercoverCount() * 2 >= this.players.size) {
       return { ok: false, reason: 'Too many undercovers for player count' };
@@ -235,16 +234,9 @@ class Room {
     this.tieCount = 0;
     this.lastElimination = null;
 
-    const themeId = this.config.themeId;
-    const theme = themes.getById(themeId);
-    let used = this.usedPairsByTheme.get(themeId);
-    if (!used || (theme && used.size >= theme.pairs.length)) {
-      used = new Set(); // first game on this theme, or every pair has been played
-      this.usedPairsByTheme.set(themeId, used);
-    }
-    const pair = themes.pickPair(themeId, used);
+    const pair = themes.pickPairFrom(this.config.themeIds, this.usedPairKeys);
     if (!pair) return { ok: false, reason: 'Theme has no pairs' };
-    used.add(pair.index);
+    this.usedPairKeys.add(pair.key);
     this.currentPair = pair;
 
     const alivePlayers = [...this.players.values()].filter((p) => p.alive);
@@ -413,14 +405,17 @@ class Room {
 
   // ---------- serialization ----------
   publicState() {
+    const themeNames = this.config.themeIds.map((id) => themes.getById(id)?.name).filter(Boolean);
     return {
       code: this.code,
       phase: this.phase,
       hostId: this.hostId,
       round: this.round,
       config: {
-        themeId: this.config.themeId,
-        themeName: this.config.themeId ? (themes.getById(this.config.themeId)?.name || null) : null,
+        themeIds: this.config.themeIds.slice(),
+        themeNames,
+        // short label for headers: "Anime", "Anime + Music" or "3 themes"
+        themeName: themeNames.length <= 2 ? themeNames.join(' + ') || null : `${themeNames.length} themes`,
         undercoverCount: this.effectiveUndercoverCount(),
         undercoverAuto: this.config.undercoverCount == null,
       },

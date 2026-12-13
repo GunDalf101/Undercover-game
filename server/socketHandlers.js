@@ -20,7 +20,7 @@ function sendPrivateWord(io, room, player) {
     word: player.word,
     role: null, // role hidden until game ends
     round: room.round,
-    theme: room.config.themeId,
+    themes: room.config.themeIds,
   });
 }
 
@@ -213,13 +213,15 @@ function attach(io) {
       cb({ ok: true });
     });
 
-    onHost('host:configure', (room, { themeId, undercoverCount }, cb) => {
-      if (themeId != null && !themes.getById(themeId)) {
+    onHost('host:configure', (room, { themeIds, themeId, undercoverCount }, cb) => {
+      // `themeId` (single) is still accepted from older clients
+      const requested = Array.isArray(themeIds) ? themeIds : typeof themeId === 'string' ? [themeId] : null;
+      if (requested && requested.some((id) => !themes.getById(id))) {
         cb({ ok: false, reason: 'Unknown theme' });
         socketError(socket, 'bad_theme', 'Unknown theme');
         return;
       }
-      room.configure({ themeId, undercoverCount });
+      room.configure({ themeIds: requested, undercoverCount });
       cb({ ok: true });
       emitRoomState(io, room);
     });
