@@ -1,24 +1,30 @@
 import React, { useEffect } from 'react';
+import { PENDING_CODE_KEY } from './state.jsx';
 import { StateProvider, useGame } from './state.jsx';
 import Home from './pages/Home.jsx';
 import Lobby from './pages/Lobby.jsx';
 import Game from './pages/Game.jsx';
 import Results from './pages/Results.jsx';
 
-function Shell() {
-  const { state, leaveRoom } = useGame();
-  const { session, room, connected, wasKicked } = state;
+// Deep-link support: /r/CODE prefills the join form. This runs at module load,
+// before the first render, so Home can read the code when it mounts.
+(function captureDeepLink() {
+  const m = window.location.pathname.match(/^\/r\/([A-Za-z0-9]+)/);
+  if (!m) return;
+  sessionStorage.setItem(PENDING_CODE_KEY, m[1].toUpperCase());
+  window.history.replaceState({}, '', '/');
+})();
 
-  // Deep-link support: /r/CODE prefills join.
+function Shell() {
+  const { state, dispatch, leaveRoom } = useGame();
+  const { session, room, connected, wasKicked, error } = state;
+
+  // Errors pushed by the server (e.g. a rejected action) fade out on their own.
   useEffect(() => {
-    const path = window.location.pathname;
-    const m = path.match(/^\/r\/([A-Za-z0-9]+)/);
-    if (m) {
-      const code = m[1].toUpperCase();
-      sessionStorage.setItem('undercover-pending-code', code);
-      window.history.replaceState({}, '', '/');
-    }
-  }, []);
+    if (!error) return undefined;
+    const t = setTimeout(() => dispatch({ type: 'error', value: null }), 5000);
+    return () => clearTimeout(t);
+  }, [error, dispatch]);
 
   let content;
   if (!session || !room) {
@@ -47,6 +53,9 @@ function Shell() {
       </header>
       {wasKicked && (
         <div className="banner banner-warn">You were removed from the room.</div>
+      )}
+      {error?.message && (
+        <div className="banner banner-warn" role="alert">{error.message}</div>
       )}
       <main className="main">{content}</main>
       <footer className="footer">

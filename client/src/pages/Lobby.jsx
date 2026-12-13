@@ -15,15 +15,18 @@ export default function Lobby() {
 
   const defaultUC = nPlayers >= 7 ? 2 : 1;
   const themeId = room.config.themeId;
-  const undercoverCount = room.config.undercoverCount || defaultUC;
+  // The server resolves "auto" to the suggested count until the host picks one.
+  const undercoverCount = room.config.undercoverCount;
+  // Undercovers must start as a strict minority, otherwise they have already won.
+  const tooManyUC = undercoverCount * 2 >= nPlayers;
 
   const canStart = useMemo(() => {
     if (!isHost) return false;
     if (nPlayers < 3) return false;
     if (!themeId) return false;
-    if (undercoverCount >= nPlayers) return false;
+    if (tooManyUC) return false;
     return true;
-  }, [isHost, nPlayers, themeId, undercoverCount]);
+  }, [isHost, nPlayers, themeId, tooManyUC]);
 
   const shareUrl = `${window.location.origin}/r/${room.code}`;
 
@@ -69,7 +72,7 @@ export default function Lobby() {
               <ThemePicker
                 themes={themes}
                 value={themeId}
-                onChange={(id) => configure({ themeId: id, undercoverCount })}
+                onChange={(id) => configure({ themeId: id })}
               />
               <div className="field field-inline" style={{ marginTop: 16 }}>
                 <span>Undercover count</span>
@@ -79,8 +82,8 @@ export default function Lobby() {
                       key={n}
                       type="button"
                       className={`chip ${undercoverCount === n ? 'chip-active' : ''}`}
-                      disabled={n >= nPlayers}
-                      onClick={() => configure({ themeId, undercoverCount: n })}
+                      disabled={n * 2 >= nPlayers}
+                      onClick={() => configure({ undercoverCount: n })}
                     >
                       {n}
                     </button>
@@ -100,6 +103,9 @@ export default function Lobby() {
               </button>
               {!themeId && <div className="hint">Pick a theme to enable start.</div>}
               {nPlayers < 3 && <div className="hint">Waiting for at least 3 players…</div>}
+              {nPlayers >= 3 && tooManyUC && (
+                <div className="hint">Too many undercovers for {nPlayers} players — pick a lower count.</div>
+              )}
             </>
           ) : (
             <>

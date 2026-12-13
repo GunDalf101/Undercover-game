@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useReducer, useCallback } from 'r
 import socket from './socket.js';
 
 const SESSION_KEY = 'undercover-session';
+export const PENDING_CODE_KEY = 'undercover-pending-code';
 
 function loadSession() {
   try {
@@ -36,7 +37,8 @@ function reducer(state, action) {
       return { ...state, connected: action.value };
     case 'session':
       saveSession(action.value);
-      return { ...state, session: action.value };
+      // joining a room again makes the "you were removed" notice stale
+      return { ...state, session: action.value, wasKicked: action.value ? false : state.wasKicked };
     case 'room': {
       const prev = state.room;
       const next = action.value;

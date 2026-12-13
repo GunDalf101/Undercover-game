@@ -6,7 +6,9 @@ import VotePanel from '../components/VotePanel.jsx';
 
 export default function Game() {
   const { state, startDescribing, startVoting, castVote, forceTally, nextRound, kick } = useGame();
-  const { room, session, myWord, lastElimination, runoff } = state;
+  const { room, session, myWord } = state;
+  // Server state is the source of truth, so this survives a page refresh.
+  const lastElimination = room.lastElimination;
 
   const me = room.players.find((p) => p.id === session.playerId);
   const isHost = me?.isHost;
@@ -49,7 +51,7 @@ export default function Game() {
       {lastElimination && (room.phase === 'resolution' || room.phase === 'describe') && (
         <div className="banner banner-info">
           <strong>{lastElimination.nickname}</strong> was eliminated —
-          they were <em>{lastElimination.role === 'undercover' ? 'the Undercover' : 'a Civilian'}</em>.
+          they were <em>{lastElimination.role === 'undercover' ? 'an Undercover' : 'a Civilian'}</em>.
         </div>
       )}
 
@@ -115,7 +117,8 @@ export default function Game() {
             players={room.players}
             meId={session.playerId}
             alive={!!alive}
-            runoffCandidates={runoff?.candidates || room.runoffCandidates}
+            runoffCandidates={room.runoffCandidates}
+            isRevote={room.voteRound === 'runoff'}
             votesReceived={room.votesReceived}
             onVote={castVote}
             isHost={isHost}

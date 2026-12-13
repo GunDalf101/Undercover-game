@@ -5,6 +5,7 @@ export default function VotePanel({
   meId,
   alive,
   runoffCandidates,
+  isRevote,
   votesReceived,
   onVote,
   isHost,
@@ -36,7 +37,11 @@ export default function VotePanel({
   return (
     <div className="card">
       <h3 className="section-title">
-        {runoff ? 'Runoff vote — tied players only' : 'Vote to eliminate'}
+        {runoff
+          ? 'Runoff vote — tied players only'
+          : isRevote
+            ? 'It was a tie — everyone votes again'
+            : 'Vote to eliminate'}
       </h3>
       <div className="hint">
         {votesReceived?.needed

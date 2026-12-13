@@ -1,21 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { useGame } from '../state.jsx';
+import { useGame, PENDING_CODE_KEY } from '../state.jsx';
 
 export default function Home() {
   const { createRoom, joinRoom } = useGame();
-  const [mode, setMode] = useState('choose'); // 'choose' | 'host' | 'join'
+  // A pending code comes from an invite link (/r/CODE), captured in App.jsx.
+  const [pendingCode] = useState(() => sessionStorage.getItem(PENDING_CODE_KEY) || '');
+  const [mode, setMode] = useState(pendingCode ? 'join' : 'choose'); // 'choose' | 'host' | 'join'
   const [nickname, setNickname] = useState('');
-  const [roomCode, setRoomCode] = useState('');
+  const [roomCode, setRoomCode] = useState(pendingCode);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const pending = sessionStorage.getItem('undercover-pending-code');
-    if (pending) {
-      setRoomCode(pending);
-      setMode('join');
-      sessionStorage.removeItem('undercover-pending-code');
-    }
+    sessionStorage.removeItem(PENDING_CODE_KEY);
   }, []);
 
   const validName = nickname.trim().length >= 2;
